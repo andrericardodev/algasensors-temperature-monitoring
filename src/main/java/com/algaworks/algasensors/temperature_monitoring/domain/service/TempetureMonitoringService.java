@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 
 @Slf4j
 @Service
@@ -34,7 +35,7 @@ public class TempetureMonitoringService {
     private void handleSensorMonitoring(TemperatureLogData temperatureLogData, SensorMonitoring sensor) {
         if (sensor.isEnabled()) {
             sensor.setLastTemperature(temperatureLogData.getValue());
-            sensor.setUpdateAt(OffsetDateTime.now());
+            sensor.setUpdateAt(OffsetDateTime.now(ZoneId.of("UTC")));
             sensorMonitoringRepository.save(sensor);
 
             TemperatureLog temperatureLog = TemperatureLog.builder()

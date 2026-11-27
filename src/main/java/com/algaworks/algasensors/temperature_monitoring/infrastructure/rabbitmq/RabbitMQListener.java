@@ -1,6 +1,7 @@
 package com.algaworks.algasensors.temperature_monitoring.infrastructure.rabbitmq;
 
 import com.algaworks.algasensors.temperature_monitoring.api.model.TemperatureLogData;
+import com.algaworks.algasensors.temperature_monitoring.domain.service.TempetureMonitoringService;
 import io.hypersistence.tsid.TSID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,18 +14,15 @@ import java.util.Map;
 
 import static com.algaworks.algasensors.temperature_monitoring.infrastructure.rabbitmq.RabbitMQConfig.QUEUE;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class RabbitMQListener {
 
+    private final TempetureMonitoringService  tempetureMonitoringService;
+
     @RabbitListener(queues = QUEUE)
-    public void handle(@Payload TemperatureLogData temperatureLogData,
-                       @Headers Map<String, Object> headers) {
-        TSID sensorId = temperatureLogData.getSensorId();
-        Double temperature = temperatureLogData.getValue();
-        log.info("Temperature update: SensorId {} Temp {}", sensorId, temperature);
-        log.info("Headers: {}", headers);
+    public void handle(@Payload TemperatureLogData temperatureLogData) {
+        tempetureMonitoringService.processTemperatureReading(temperatureLogData);
     }
 
 }
